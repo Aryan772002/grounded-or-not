@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f2">
+  <meta name="description" content="A tiny, explainable demo for checking answer claims against a reference text.">
+  <title>Grounded or Not — Answer checker</title>
+  <style>
+    :root{color-scheme:light;--ink:#18231f;--muted:#65736d;--line:#dce3dc;--paper:#fff;--wash:#f7f6f2;--green:#1e6b50;--mint:#e4f2eb;--amber:#8b5e12;--red:#a43c35;--shadow:0 16px 48px #1d34270d}
+    *{box-sizing:border-box}body{margin:0;background:var(--wash);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,textarea{font:inherit}a{color:var(--green)}
+    .shell{max-width:1120px;margin:auto;padding:32px 24px 56px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:56px}.brand{font-weight:750;letter-spacing:-.03em}.brand span{color:var(--green)}.top a{font-size:.9rem;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:#fff}
+    .hero{max-width:690px;margin:0 auto 34px;text-align:center}.eyebrow{display:inline-block;background:var(--mint);color:var(--green);border-radius:999px;padding:5px 11px;font-size:.78rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.hero h1{font-size:clamp(2.3rem,6vw,4.3rem);line-height:1.05;letter-spacing:-.065em;margin:18px 0 14px}.hero p{color:var(--muted);font-size:1.08rem;margin:0 auto;max-width:600px}
+    .panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:24px}.samples{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 22px}.samples strong{font-size:.85rem;margin-right:3px}.chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 11px;font-size:.83rem;cursor:pointer}.chip:hover,.chip:focus-visible{border-color:var(--green);color:var(--green)}.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field label{display:block;font-weight:700;margin-bottom:7px}.field small{color:var(--muted);font-weight:400}.field textarea{display:block;width:100%;min-height:190px;resize:vertical;border:1px solid var(--line);border-radius:11px;padding:13px 14px;color:var(--ink);background:#fff;line-height:1.5}.field textarea:focus{outline:3px solid #1e6b5022;border-color:var(--green)}.actions{display:flex;align-items:center;gap:14px;margin-top:18px}.primary{background:var(--green);border:0;border-radius:10px;padding:11px 18px;color:#fff;font-weight:700;cursor:pointer}.primary:hover{background:#15553e}.hint{color:var(--muted);font-size:.85rem}.results{margin-top:24px}.results[hidden]{display:none}.results-head{display:flex;align-items:end;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:0 0 13px;margin-bottom:12px}.results-head h2{font-size:1.25rem;margin:0;letter-spacing:-.03em}.results-head p{margin:0;color:var(--muted);font-size:.85rem}.claim{border:1px solid var(--line);border-radius:12px;padding:15px;margin:10px 0}.claim-top{display:flex;justify-content:space-between;align-items:start;gap:12px}.claim-text{font-weight:650}.badge{flex:none;font-size:.75rem;font-weight:750;text-transform:uppercase;letter-spacing:.035em;border-radius:999px;padding:4px 9px;background:#f0f1ef;color:#4c5751}.badge.supported{background:#e3f3e9;color:#176540}.badge.partially_supported{background:#fff3d9;color:var(--amber)}.badge.unsupported,.badge.contradicts{background:#fae9e6;color:var(--red)}.badge.off_topic{background:#eef0f2;color:#58636b}.evidence{margin:11px 0 0;padding:10px 12px;background:#f8f9f7;border-left:3px solid #b7c9be;border-radius:0 8px 8px 0;color:#46534c;font-size:.9rem}.evidence b{display:block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}.note{color:var(--muted);font-size:.85rem;margin:8px 0 0}.omission{margin-top:14px;padding:12px 14px;border-radius:10px;background:#fff5df;color:#654910;font-size:.9rem}.method{max-width:780px;margin:26px auto 0;display:grid;grid-template-columns:1fr 1fr;gap:14px}.method article{border-top:1px solid var(--line);padding-top:14px}.method h2{font-size:.95rem;margin:0 0 4px}.method p{font-size:.86rem;color:var(--muted);margin:0}.footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:34px}.footer a{color:inherit}
+    @media(max-width:700px){.shell{padding:20px 14px 40px}.top{margin-bottom:38px}.fields,.method{grid-template-columns:1fr}.field textarea{min-height:150px}.panel{padding:17px}.hero h1{font-size:2.65rem}.results-head{align-items:start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <nav class="top" aria-label="Main navigation"><div class="brand">Grounded <span>or Not</span></div><a href="https://github.com/Aryan772002/grounded-or-not">View source ↗</a></nav>
+    <header class="hero"><span class="eyebrow">A tiny evaluation tool</span><h1>Does the answer stay grounded?</h1><p>Compare an AI answer with a reference text. See which sentences share evidence, which add details, and where the checker cannot find a match.</p></header>
+    <section class="panel" aria-label="Grounding checker">
+      <div class="samples" aria-label="Load an example"><strong>Try an example</strong><button class="chip" data-example="supported">Supported</button><button class="chip" data-example="unsupported">Unsupported</button><button class="chip" data-example="partial">Partly supported</button></div>
+      <div class="fields"><div class="field"><label for="reference">Reference text</label><textarea id="reference" spellcheck="true">Customers may return unopened items within 30 days of delivery. Refunds are issued to the original payment method within 5 business days. Return shipping is paid by the customer unless the item arrived damaged.</textarea></div><div class="field"><label for="answer">AI answer</label><textarea id="answer" spellcheck="true" placeholder="Paste the answer you want to check…">Customers may return unopened items within 30 days of delivery. Customers receive free overnight shipping on every order. Customers may return opened items within 90 days of delivery.</textarea></div></div>
+      <div class="actions"><button id="check" class="primary">Check answer</button><span class="hint">Runs locally in your browser. No API key or upload.</span></div>
+      <section id="results" class="results" aria-live="polite" hidden></section>
+    </section>
+    <section class="method" aria-label="How the checker works"><article><h2>Transparent baseline</h2><p>It compares key terms sentence by sentence and shows the closest reference sentence. A score is term overlap, not a confidence probability.</p></article><article><h2>Use judgment</h2><p>Paraphrases and subtle contradictions can fool simple matching. Treat each verdict as a review cue, not a final factuality decision.</p></article></section>
+    <footer class="footer">Open source · Python CLI and tests in the <a href="https://github.com/Aryan772002/grounded-or-not">repository</a></footer>
+  </main>
+  <script>
+    const stop = new Set("a an the and or but if then than of to in on at by for from with without about into over after before is are was were be been being do does did can could should would will may might must it its this that these those they them their he she we you i not no never only also as any all per each".split(" "));
+    const negations = new Set(["not","no","never","cannot","without","none","prohibited","forbidden"]);
+    const stem = t => { for (const s of ["ing","ed","es","s"]) if (t.length > s.length + 3 && t.endsWith(s)) return t.slice(0,-s.length); return t; };
+    const tokens = text => (text.toLowerCase().match(/\b[\w]+(?:'[\w]+)?\b/g)||[]).filter(t=>!stop.has(t)&&t.length>1).map(stem);
+    const sentences = text => text.split(/(?<=[.!?])\s+|\n+/).map(s=>s.trim()).filter(Boolean);
+    const numbers = text => new Set(text.match(/(?<!\w)\d+(?:\.\d+)?%?(?!\w)/g)||[]);
+    const negated = text => (text.toLowerCase().match(/\b[\w]+\b/g)||[]).some(t=>negations.has(t));
+    function check(reference, answer){
+      const sources=sentences(reference);
+      return sentences(answer).map(claim=>{
+        const terms=new Set(tokens(claim));
+        const ranked=sources.map(source=>{const st=new Set(tokens(source));let hit=0;for(const t of terms)if(st.has(t))hit++;return {coverage:terms.size?hit/terms.size:0,source};}).sort((a,b)=>b.coverage-a.coverage);
+        const best=ranked[0]||{coverage:0,source:null}, claimNums=numbers(claim), srcNums=numbers(best.source||"");
+        const numberMismatch=[...claimNums].some(n=>!srcNums.has(n));
+        const conflict=best.coverage>=.5&&negated(claim)!==negated(best.source||"");
+        let verdict,note;
+        if(!best.source||best.coverage<.20){verdict="off_topic";note="No reference sentence shares enough key terms to assess this claim."}
+        else if(conflict){verdict="contradicts";note="The closest matching sentence differs in negation; inspect the wording."}
+        else if(numberMismatch){verdict="partially_supported";note="The topic overlaps, but the answer includes a number absent from the evidence."}
+        else if(best.coverage>=.80){verdict="supported";note="Most key terms occur in the closest reference sentence."}
+        else if(best.coverage>=.40){verdict="partially_supported";note="Some key terms match, but the sentence adds or changes details."}
+        else {verdict="unsupported";note="The closest reference sentence provides little lexical support."}
+        return {claim,verdict,source:best.source,coverage:best.coverage,note};
+      });
+    }
+    const resultBox=document.querySelector("#results");
+    function run(){
+      const reference=document.querySelector("#reference").value.trim(), answer=document.querySelector("#answer").value.trim();
+      if(!reference||!answer){resultBox.hidden=false;resultBox.innerHTML='<p class="note">Add both a reference and an answer to check.</p>';return;}
+      const results=check(reference,answer);resultBox.hidden=false;
+      resultBox.innerHTML='<div class="results-head"><h2>Claim review</h2><p>'+results.length+' sentence'+(results.length===1?'':'s')+' checked · lexical coverage shown below</p></div>'+results.map(r=>'<article class="claim"><div class="claim-top"><div class="claim-text"></div><span class="badge '+r.verdict+'">'+r.verdict.replaceAll('_',' ')+'</span></div><p class="note">'+r.note+' · '+Math.round(r.coverage*100)+'% term coverage</p>'+(r.source?'<blockquote class="evidence"><b>Closest reference</b><span></span></blockquote>':'')).join('');
+      resultBox.querySelectorAll(".claim").forEach((el,i)=>{el.querySelector(".claim-text").textContent=results[i].claim;const quote=el.querySelector(".evidence span");if(quote)quote.textContent=results[i].source;});
+    }
+    document.querySelector("#check").addEventListener("click",run);
+    const policy="Customers may return unopened items within 30 days of delivery. Refunds are issued to the original payment method within 5 business days. Return shipping is paid by the customer unless the item arrived damaged.";
+    const samples={supported:"Customers may return unopened items within 30 days of delivery.",unsupported:"Customers receive free overnight shipping on every order.",partial:"Customers may return opened items within 90 days of delivery."};
+    document.querySelectorAll("[data-example]").forEach(button=>button.addEventListener("click",()=>{document.querySelector("#reference").value=policy;document.querySelector("#answer").value=samples[button.dataset.example];run();}));
+    run();
+  </script>
+</body>
+</html>

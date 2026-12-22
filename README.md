@@ -2,6 +2,10 @@
 
 A small, dependency-free checker that compares each sentence in an answer with a reference document. It returns a verdict, the closest reference sentence, a lexical coverage score, and a short reason.
 
+**Try the browser demo:** https://aryan772002.github.io/grounded-or-not/
+
+The static demo runs the same style of lexical baseline in your browser. It sends no text to a server. The Python CLI below is the reference implementation and includes the automated tests.
+
 ## Run it
 
 Requires Python 3.10 or newer. There are no third-party packages.

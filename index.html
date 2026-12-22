@@ -62,11 +62,10 @@
       resultBox.innerHTML='<div class="results-head"><h2>Claim review</h2><p>'+results.length+' sentence'+(results.length===1?'':'s')+' checked · lexical coverage shown below</p></div>'+results.map(r=>'<article class="claim"><div class="claim-top"><div class="claim-text"></div><span class="badge '+r.verdict+'">'+r.verdict.replaceAll('_',' ')+'</span></div><p class="note">'+r.note+' · '+Math.round(r.coverage*100)+'% term coverage</p>'+(r.source?'<blockquote class="evidence"><b>Closest reference</b><span></span></blockquote>':'')).join('');
       resultBox.querySelectorAll(".claim").forEach((el,i)=>{el.querySelector(".claim-text").textContent=results[i].claim;const quote=el.querySelector(".evidence span");if(quote)quote.textContent=results[i].source;});
     }
-    document.querySelector("#check").addEventListener("click",run);
+    document.querySelector("#check").addEventListener("click",()=>{run();resultBox.scrollIntoView({behavior:"smooth",block:"nearest"});});
     const policy="Customers may return unopened items within 30 days of delivery. Refunds are issued to the original payment method within 5 business days. Return shipping is paid by the customer unless the item arrived damaged.";
     const samples={supported:"Customers may return unopened items within 30 days of delivery.",unsupported:"Customers receive free overnight shipping on every order.",partial:"Customers may return opened items within 90 days of delivery."};
-    document.querySelectorAll("[data-example]").forEach(button=>button.addEventListener("click",()=>{document.querySelector("#reference").value=policy;document.querySelector("#answer").value=samples[button.dataset.example];run();}));
-    run();
+    document.querySelectorAll("[data-example]").forEach(button=>button.addEventListener("click",()=>{document.querySelector("#reference").value=policy;document.querySelector("#answer").value=samples[button.dataset.example];run();resultBox.scrollIntoView({behavior:"smooth",block:"nearest"});}));
   </script>
 </body>
 </html>
